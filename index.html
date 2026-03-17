@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fun Casino 🎰</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #0a0a0f;
+        color: white;
+    }
+
+    header {
+        padding: 15px;
+        text-align: center;
+        font-size: 24px;
+        background: linear-gradient(90deg, #111, #222);
+        border-bottom: 2px solid gold;
+    }
+
+    .balance {
+        text-align: center;
+        margin: 15px;
+        font-size: 20px;
+    }
+
+    .buttons {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    button {
+        margin: 5px;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        background: #111;
+        color: gold;
+        box-shadow: 0 0 10px gold;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: gold;
+        color: black;
+    }
+
+    .games {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+        padding: 20px;
+    }
+
+    .game {
+        background: #111;
+        padding: 20px;
+        border-radius: 12px;
+        width: 280px;
+        box-shadow: 0 0 15px #00f0ff;
+    }
+
+    .result {
+        margin-top: 10px;
+        font-size: 18px;
+        min-height: 24px;
+    }
+
+    input {
+        width: 80px;
+        padding: 5px;
+        border-radius: 5px;
+        border: none;
+        text-align: center;
+    }
+
+    footer {
+        text-align: center;
+        padding: 10px;
+        font-size: 12px;
+        color: #aaa;
+    }
+</style>
+</head>
+
+<body>
+
+<header>🎰 FUN CASINO – Nur zum Spaß 🎰</header>
+
+<div class="balance">
+    Kontostand: <span id="balance">1000</span> Credits
+</div>
+
+<div class="buttons">
+    <button onclick="addBalance()">+1000</button>
+    <button onclick="resetBalance()">Reset</button>
+</div>
+
+<div class="games">
+
+    <!-- SLOT -->
+    <div class="game">
+        <h3>🎰 Slots</h3>
+        Einsatz: <input id="slotBet" type="number" value="10">
+        <br><br>
+        <button onclick="playSlots()">Drehen</button>
+        <div class="result" id="slotResult"></div>
+    </div>
+
+    <!-- ROULETTE -->
+    <div class="game">
+        <h3>🎡 Roulette</h3>
+        Einsatz: <input id="rouletteBet" type="number" value="10"><br><br>
+        Farbe:
+        <select id="rouletteChoice">
+            <option value="red">Rot</option>
+            <option value="black">Schwarz</option>
+        </select>
+        <br><br>
+        <button onclick="playRoulette()">Spielen</button>
+        <div class="result" id="rouletteResult"></div>
+    </div>
+
+    <!-- BLACKJACK -->
+    <div class="game">
+        <h3>🃏 Blackjack</h3>
+        Einsatz: <input id="blackjackBet" type="number" value="10">
+        <br><br>
+        <button onclick="playBlackjack()">Spielen</button>
+        <div class="result" id="blackjackResult"></div>
+    </div>
+
+</div>
+
+<footer>
+    Diese Seite dient ausschließlich zu Unterhaltungszwecken. Kein Echtgeld.
+</footer>
+
+<script>
+let balance = 1000;
+
+function updateBalance() {
+    document.getElementById("balance").innerText = balance;
+}
+
+function addBalance() {
+    balance += 1000;
+    updateBalance();
+}
+
+function resetBalance() {
+    balance = 1000;
+    updateBalance();
+}
+
+// SLOTS
+function playSlots() {
+    let bet = parseInt(document.getElementById("slotBet").value);
+    if (bet > balance) return;
+
+    let symbols = ["🍒","🍋","🍉","⭐","💎"];
+    let r1 = symbols[Math.floor(Math.random()*symbols.length)];
+    let r2 = symbols[Math.floor(Math.random()*symbols.length)];
+    let r3 = symbols[Math.floor(Math.random()*symbols.length)];
+
+    let resultText = r1 + " " + r2 + " " + r3;
+
+    if (r1 === r2 && r2 === r3) {
+        let win = bet * 5;
+        balance += win;
+        resultText += " 🎉 Gewinn +" + win;
+    } else {
+        balance -= bet;
+        resultText += " ❌ -" + bet;
+    }
+
+    document.getElementById("slotResult").innerText = resultText;
+    updateBalance();
+}
+
+// ROULETTE
+function playRoulette() {
+    let bet = parseInt(document.getElementById("rouletteBet").value);
+    let choice = document.getElementById("rouletteChoice").value;
+
+    if (bet > balance) return;
+
+    let outcome = Math.random() > 0.5 ? "red" : "black";
+
+    if (choice === outcome) {
+        balance += bet;
+        document.getElementById("rouletteResult").innerText =
+            "Gewonnen! (" + outcome + ") +" + bet;
+    } else {
+        balance -= bet;
+        document.getElementById("rouletteResult").innerText =
+            "Verloren! (" + outcome + ") -" + bet;
+    }
+
+    updateBalance();
+}
+
+// BLACKJACK (vereinfacht)
+function playBlackjack() {
+    let bet = parseInt(document.getElementById("blackjackBet").value);
+    if (bet > balance) return;
+
+    let player = Math.floor(Math.random()*11)+11;
+    let dealer = Math.floor(Math.random()*11)+11;
+
+    let result = "Du: " + player + " | Dealer: " + dealer;
+
+    if (player > 21 || (dealer <= 21 && dealer > player)) {
+        balance -= bet;
+        result += " ❌ -" + bet;
+    } else {
+        balance += bet;
+        result += " 🎉 +" + bet;
+    }
+
+    document.getElementById("blackjackResult").innerText = result;
+    updateBalance();
+}
+</script>
+
+</body>
+</html>
